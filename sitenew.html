@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Ta'lim Platformasi — Demo</title>
+  <meta name="description" content="Soddalashtirilgan, toza va intuitiv ta'lim saytining frontend demo versiyasi (HTML/CSS/JS, localStorage)." />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#f7fbff; --card:#ffffff; --accent:#0f62fe; --muted:#6b7280; --glass:rgba(255,255,255,0.6);
+      --radius:12px; --shadow:0 8px 30px rgba(16,24,40,0.06)
+    }
+    *{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,Arial}
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,#eef6ff 0%,var(--bg) 60%);color:#0f172a}
+    header{display:flex;align-items:center;justify-content:space-between;padding:18px 28px}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,var(--accent),#06b6d4);display:flex;align-items:center;justify-content:center;color:white;font-weight:800}
+    .title{font-weight:700;font-size:16px}
+    nav{display:flex;gap:10px;align-items:center}
+    .btn{padding:8px 12px;border-radius:10px;border:0;cursor:pointer}
+    .btn-primary{background:var(--accent);color:white}
+    .btn-ghost{background:transparent;border:1px solid rgba(15,23,42,0.06)}
+
+    .container{max-width:1100px;margin:18px auto;padding:0 16px}
+    .hero{display:flex;gap:20px;align-items:center}
+    .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+
+    .hero-left{flex:1;padding:18px}
+    .hero-right{width:320px}
+    h1{margin:0 0 8px;font-size:20px}
+    .muted{color:var(--muted);font-size:13px}
+
+    .controls{display:flex;gap:8px;margin-top:12px}
+
+    main{margin-top:18px}
+    .grid{display:grid;grid-template-columns:1fr 340px;gap:18px}
+
+    label{display:block;margin-top:10px;font-size:13px;color:var(--muted)}
+    input,select,textarea{width:100%;padding:10px;margin-top:6px;border-radius:10px;border:1px solid #eef2ff;background:#fbfdff}
+    textarea{resize:vertical}
+
+    .course{display:flex;justify-content:space-between;align-items:center;padding:12px;border-radius:10px;border:1px solid rgba(15,23,42,0.03);margin-bottom:10px}
+    .list-item{padding:10px;border-radius:10px;border:1px solid rgba(15,23,42,0.03);margin-bottom:8px}
+
+    /* modal */
+    #modal{display:none;position:fixed;inset:0;background:rgba(2,6,23,0.45);align-items:center;justify-content:center;padding:18px}
+    #modal .dialog{background:var(--card);padding:18px;border-radius:12px;max-width:820px;width:100%;box-shadow:0 20px 60px rgba(2,6,23,0.35)}
+
+    footer{text-align:center;padding:18px;color:var(--muted);font-size:13px}
+
+    @media (max-width:900px){.grid{grid-template-columns:1fr}.hero{flex-direction:column}.hero-right{width:100%}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">T</div>
+      <div>
+        <div class="title">Ta'lim Platformasi</div>
+        <div class="muted">Soddalashtirilgan va aniq frontend demo</div>
+      </div>
+    </div>
+    <nav>
+      <div class="muted">Role: <strong id="current-role">Mehmon</strong></div>
+      <button id="btn-open-login" class="btn btn-ghost">Kirish</button>
+      <button id="btn-open-register" class="btn">Ro'yxat</button>
+    </nav>
+  </header>
+
+  <div class="container">
+    <section class="hero">
+      <div class="hero-left card">
+        <h1>Toza va aniq ta'lim interfeysi</h1>
+        <div class="muted">O'qituvchi va talaba rollari uchun asosiy funksiyalar: kurslar, testlar, natijalar. Offline demo — hamma ma'lumot brauzerda saqlanadi.</div>
+
+        <div class="controls">
+          <button id="btn-demo-teacher" class="btn btn-primary">Demo: O'qituvchi</button>
+          <button id="btn-demo-student" class="btn btn-ghost">Demo: Talaba</button>
+          <button id="btn-reset" class="btn btn-ghost">Tizimni tozalash</button>
+        </div>
+
+        <div style="margin-top:16px">
+          <h3 style="margin:0 0 8px">Kiritilgan oson menyu</h3>
+          <div class="muted">Sayt soddalashtirildi: ortiqcha elementlar olib tashlandi, dialoglar aniq bo'ldi, tugmalar va formalar yaxshilandi.</div>
+        </div>
+      </div>
+
+      <div class="hero-right">
+        <div class="card">
+          <h3 style="margin:0 0 8px">Tez boshlash</h3>
+          <div class="muted">Demo hisoblar bilan tez boshlang yoki ro'yxatdan o'tib o'zingiz sozlang.</div>
+          <div style="margin-top:12px;display:flex;gap:8px">
+            <button id="btn-open-login-2" class="btn btn-primary">Kirish</button>
+            <button id="btn-open-register-2" class="btn btn-ghost">Ro'yxat</button>
+          </div>
+        </div>
+
+        <div style="height:12px"></div>
+
+        <div class="card">
+          <h4 style="margin:0 0 8px">Xavfsizlik va eksport</h4>
+          <div class="muted">Natijalarni PDFga eksport qilish mumkin. Mahfiy parollar faqat demo uchun brauzerda saqlanadi.</div>
+          <div style="margin-top:8px"><button id="btn-export" class="btn btn-primary">Natijalarni PDFga eksport</button></div>
+        </div>
+      </div>
+    </section>
+
+    <main>
+      <div class="grid">
+        <div>
+          <div class="card" id="courses-panel">
+            <h3 style="margin:0 0 8px">Kurslar</h3>
+            <div id="courses-list"></div>
+
+            <div style="margin-top:12px;border-top:1px solid rgba(15,23,42,0.03);padding-top:12px">
+              <h4 style="margin:0 0 8px">Kurs qo'shish (o'qituvchi)</h4>
+              <label>Kurs nomi</label>
+              <input type="text" id="new-course-name" placeholder="Masalan: Matematika 5-sinf" />
+              <label>Kurs tavsifi</label>
+              <input type="text" id="new-course-desc" placeholder="Qisqacha tavsif" />
+              <div style="margin-top:10px;display:flex;gap:8px">
+                <button id="btn-add-course" class="btn btn-primary">Qo'shish</button>
+                <button id="btn-refresh-courses" class="btn btn-ghost">Yangilash</button>
+              </div>
+            </div>
+          </div>
+
+          <div style="height:12px"></div>
+
+          <div class="card" id="teacher-panel" style="display:none">
+            <h3 style="margin:0 0 8px">O'qituvchi paneli</h3>
+            <label>Tanlangan kurs</label>
+            <select id="select-course-for-quiz"></select>
+
+            <label>Test nomi</label>
+            <input type="text" id="new-quiz-title" placeholder="Unit 1 - Test" />
+            <label>Test tavsifi (opsional)</label>
+            <input type="text" id="new-quiz-desc" placeholder="10 savol, 20 daqiqa" />
+
+            <div style="margin-top:10px;display:flex;gap:8px">
+              <button id="btn-create-quiz" class="btn btn-primary">Test yaratish</button>
+              <button id="btn-view-students" class="btn btn-ghost">Talabalar</button>
+            </div>
+
+            <div id="quiz-builder" style="display:none;margin-top:12px">
+              <h4 style="margin:0 0 8px">Savol qo'shish</h4>
+              <label>Savol</label>
+              <textarea id="q-text" rows="3"></textarea>
+              <label>Variantlar (har qator — bitta)</label>
+              <textarea id="q-options" rows="3" placeholder="A) ...
+B) ...
+C) ..."></textarea>
+              <label>To'g'ri variant (A,B,C...)</label>
+              <input type="text" id="q-answer" placeholder="A" />
+              <div style="margin-top:8px;display:flex;gap:8px">
+                <button id="btn-add-q" class="btn btn-primary">Savol qo'shish</button>
+                <button id="btn-finish-quiz" class="btn btn-ghost">Tugatish</button>
+              </div>
+              <div id="builder-questions" style="margin-top:10px"></div>
+            </div>
+          </div>
+
+          <div class="card" id="student-panel" style="display:none">
+            <h3 style="margin:0 0 8px">Talaba paneli</h3>
+            <div class="muted">Siz yozilgan kurslarni bu yerda ko'rasiz va testlarni boshlashingiz mumkin.</div>
+            <div id="student-courses" style="margin-top:10px"></div>
+          </div>
+        </div>
+
+        <aside>
+          <div class="card">
+            <h4 style="margin:0 0 8px">Account</h4>
+            <div id="account-info" class="muted">Hech qanday foydalanuvchi tizimga kirmagan.</div>
+            <div style="margin-top:10px;display:flex;gap:8px">
+              <button id="btn-logout" class="btn btn-ghost">Chiqish</button>
+            </div>
+          </div>
+
+          <div style="height:12px"></div>
+
+          <div class="card">
+            <h4 style="margin:0 0 8px">Talabalar qidiruvi</h4>
+            <input type="text" id="search-student" placeholder="Ism bilan qidirish" />
+            <div id="search-results" style="margin-top:8px"></div>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <footer>&copy; 2025 Ta'lim Demo — Soddalashtirilgan va aniq dizayn.</footer>
+  </div>
+
+  <!-- modal -->
+  <div id="modal"><div class="dialog"><div id="modal-content"></div><div style="text-align:right;margin-top:12px"><button id="modal-close" class="btn btn-ghost">Yopish</button></div></div></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script>
+    const STORAGE_KEY = 'edu_demo_v1';
+    function loadStore(){ const raw = localStorage.getItem(STORAGE_KEY); if(!raw){ const init={users:[],courses:[],quizzes:[],results:[]}; localStorage.setItem(STORAGE_KEY,JSON.stringify(init)); return init;} return JSON.parse(raw);} 
+    function saveStore(s){ localStorage.setItem(STORAGE_KEY,JSON.stringify(s)); }
+    let store = loadStore(); let currentUser = null; let buildingQuiz = null;
+    const id = x=>document.getElementById(x);
+
+    function uid(prefix='id'){return prefix+Math.random().toString(36).slice(2,9)}
+    function showModal(html){ id('modal-content').innerHTML=html; id('modal').style.display='flex'; }
+    function closeModal(){ id('modal').style.display='none'; }
+
+    function refreshUI(){ id('current-role').innerText = currentUser? (currentUser.role + ' — ' + currentUser.name) : 'Mehmon'; id('account-info').innerHTML = currentUser? `<strong>${currentUser.name}</strong><div class='muted'>${currentUser.role}</div>`: 'Hech qanday foydalanuvchi tizimga kirmagan.';
+      id('teacher-panel').style.display = (currentUser && currentUser.role==='teacher')? 'block' : 'none';
+      id('student-panel').style.display = (currentUser && currentUser.role==='student')? 'block' : 'none';
+      renderCourses(); renderSelectCourse(); renderStudentCourses(); }
+
+    function renderCourses(){ const container = id('courses-list'); container.innerHTML=''; if(store.courses.length===0){ container.innerHTML='<div class="muted">Hozircha kurslar yo\'q.</div>'; return } store.courses.forEach(c=>{ const d=document.createElement('div'); d.className='course'; d.innerHTML=`<div><strong>${c.name}</strong><div class='muted' style='margin-top:4px'>${c.desc||''}</div></div><div style='display:flex;gap:8px;align-items:center'><button class='btn btn-ghost' onclick="viewCourse('${c.id}')">Ko'rish</button><button class='btn btn-primary' onclick="enrollCourse('${c.id}')">Yozil</button></div>`; container.appendChild(d); }) }
+
+    function viewCourse(courseId){ const c=store.courses.find(x=>x.id===courseId); const quizzes=store.quizzes.filter(q=>q.courseId===courseId); let html=`<h3>${c.name}</h3><p class='muted'>${c.desc||''}</p><hr/>`; if(quizzes.length===0) html+='<div class="muted">Bu kursda testlar yo\'q.</div>'; quizzes.forEach(q=>{ html+=`<div class='list-item'><strong>${q.title}</strong><div class='muted'>${q.desc||''}</div><div style='margin-top:8px'><button class='btn btn-primary' onclick="startQuiz('${q.id}')">Testni boshlash</button></div></div>` }); showModal(html); }
+
+    function enrollCourse(courseId){ if(!currentUser || currentUser.role!=='student'){ alert('Talaba sifatida tizimga kiring.'); return } const u = store.users.find(x=>x.id===currentUser.id); u.courses = u.courses||[]; if(!u.courses.includes(courseId)) u.courses.push(courseId); saveStore(store); alert('Kursga yozildingiz'); renderStudentCourses(); }
+
+    function renderSelectCourse(){ const sel = id('select-course-for-quiz'); sel.innerHTML=''; store.courses.forEach(c=>{ const opt=document.createElement('option'); opt.value=c.id; opt.text=c.name; sel.appendChild(opt); }); }
+
+    function createQuiz(){ const courseId = id('select-course-for-quiz').value; const title = id('new-quiz-title').value.trim(); if(!courseId || !title){ alert('Kurs va test nomini kiriting'); return } buildingQuiz = {id:uid('quiz'), courseId, title, desc:id('new-quiz-desc').value.trim(), questions:[]}; id('quiz-builder').style.display='block'; id('builder-questions').innerHTML=''; alert('Test yaratildi — endi savollar qo\'shing.'); }
+    function addQuestionToBuilding(){ if(!buildingQuiz){ alert('Avvalo test yarating'); return } const text=id('q-text').value.trim(); const raw=id('q-options').value.trim(); const ans=id('q-answer').value.trim().toUpperCase(); if(!text||!raw||!ans){ alert('Savol, variant va to\'g\'ri javobni kiriting'); return } const opts = raw.split('').map(s=>s.trim()).filter(Boolean); const q={id:uid('q'), text, options:opts, answer:ans}; buildingQuiz.questions.push(q); id('q-text').value=''; id('q-options').value=''; id('q-answer').value=''; renderBuildingQuestions(); }
+    function renderBuildingQuestions(){ if(!buildingQuiz){ id('builder-questions').innerHTML=''; return } id('builder-questions').innerHTML = buildingQuiz.questions.map((q,i)=>`<div class='list-item'><strong>Savol ${i+1}:</strong> ${q.text}<div class='muted' style='margin-top:6px'>Variantlar: ${q.options.join(' | ')} — To'g'ri: ${q.answer}</div></div>`).join(''); }
+    function finishQuiz(){ if(!buildingQuiz){ alert('Yaratilayotgan test yo\'q'); return } if(buildingQuiz.questions.length===0){ alert('Kamida 1 savol kerak'); return } store.quizzes.push(buildingQuiz); saveStore(store); buildingQuiz=null; id('quiz-builder').style.display='none'; id('new-quiz-title').value=''; id('new-quiz-desc').value=''; alert('Test saqlandi'); renderCourses(); }
+
+    function renderStudentCourses(){ const cont=id('student-courses'); cont.innerHTML=''; if(!currentUser || currentUser.role!=='student'){ cont.innerHTML='<div class="muted">Talaba sifatida tizimga kiring</div>'; return } const u=store.users.find(x=>x.id===currentUser.id); const cids=(u.courses||[]); if(cids.length===0){ cont.innerHTML='<div class="muted">Siz hech narsaga yozilmagansiz</div>'; return } cids.forEach(cid=>{ const c=store.courses.find(x=>x.id===cid); const quizzes=store.quizzes.filter(q=>q.courseId===cid); const block=document.createElement('div'); block.className='list-item'; block.innerHTML=`<strong>${c.name}</strong><div class='muted' style='margin-top:6px'>${c.desc||''}</div>`; quizzes.forEach(q=>{ const btn=document.createElement('button'); btn.className='btn btn-primary'; btn.style.marginTop='8px'; btn.innerText='Testni boshlash'; btn.onclick=()=> startQuiz(q.id); block.appendChild(btn); }); cont.appendChild(block); }); }
+
+    function startQuiz(quizId){ const qobj=store.quizzes.find(x=>x.id===quizId); if(!qobj){ alert('Test topilmadi'); return } let html=`<h3>${qobj.title}</h3><p class='muted'>${qobj.desc||''}</p><form id='quiz-form'>`; qobj.questions.forEach((q,idx)=>{ html+=`<div style='margin-top:10px'><strong>Q${idx+1}.</strong> ${q.text}<div style='margin-top:6px'>`; q.options.forEach(opt=>{ const key = opt.trim()[0]||''; html+=`<label style='display:block;margin-bottom:6px'><input type='radio' name='q_${q.id}' value='${key}'/> ${opt}</label>` }); html+=`</div></div>` }); html+=`<div style='margin-top:12px'><button type='submit' class='btn btn-primary'>Yuborish</button></div></form>`; showModal(html); document.getElementById('quiz-form').onsubmit = function(e){ e.preventDefault(); const form=new FormData(e.target); let score=0; const total=qobj.questions.length; const answers={}; qobj.questions.forEach(q=>{ const given = form.get('q_'+q.id) || ''; answers[q.id]=given; if(given.toUpperCase()===q.answer.toUpperCase()) score++; }); const res={id:uid('res'), quizId:qobj.id, userId: currentUser? currentUser.id : null, score, total, time:new Date().toISOString(), answers}; store.results.push(res); saveStore(store); closeModal(); alert(`Sizning natijangiz: ${score} / ${total}`); } }
+
+    function openRegister(){ const html=`<h3>Ro'yxatdan o'tish</h3><label>Ism</label><input id='r-name' /><label>Email</label><input id='r-email' /><label>Parol</label><input id='r-pass' type='password' /><label>Rol</label><select id='r-role'><option value='student'>Talaba</option><option value='teacher'>O'qituvchi</option></select><div style='text-align:right;margin-top:10px'><button id='r-submit' class='btn btn-primary'>Ro'yxat</button></div>`; showModal(html); document.getElementById('r-submit').onclick = ()=>{ const name=id('r-name').value.trim(); const email=id('r-email').value.trim(); const pass=id('r-pass').value; const role=id('r-role').value; if(!name||!email||!pass){ alert('To\'liq ma\'lumot kiriting'); return } if(store.users.find(u=>u.email===email)){ alert('Bu email mavjud'); return } const user={id:uid('u'), name, email, pass, role, courses:[]}; store.users.push(user); saveStore(store); closeModal(); alert('Ro\'yxatdan o\'tildi.'); } }
+
+    function openLogin(){ const html=`<h3>Kirish</h3><label>Email</label><input id='l-email' /><label>Parol</label><input id='l-pass' type='password' /><div style='text-align:right;margin-top:10px'><button id='l-submit' class='btn btn-primary'>Kirish</button></div>`; showModal(html); document.getElementById('l-submit').onclick = ()=>{ const email=id('l-email').value.trim(); const pass=id('l-pass').value; const u = store.users.find(x=>x.email===email && x.pass===pass); if(!u){ alert('Login yoki parol xato'); return } currentUser = {id:u.id, name:u.name, role:u.role}; closeModal(); refreshUI(); } }
+
+    function logout(){ currentUser=null; refreshUI(); }
+
+    function createDemoTeacher(){ if(store.users.find(u=>u.email==='teacher@demo')){ const u=store.users.find(u=>u.email==='teacher@demo'); currentUser={id:u.id,name:u.name,role:u.role}; refreshUI(); alert('Demo o\'qituvchi'); return } const u={id:uid('u'), name:'Demo Teacher', email:'teacher@demo', pass:'demo', role:'teacher'}; store.users.push(u); const c={id:uid('c'), name:'Matematika 5-sinf', desc:'Asosiy misollar'}; store.courses.push(c); const quiz={id:uid('quiz'), courseId:c.id, title:'Boshlang\'ich test', desc:'3 savol', questions:[{id:uid('q'), text:'2+2=?', options:['A) 3','B) 4','C) 5'], answer:'B'},{id:uid('q'), text:'5-2=?', options:['A) 3','B) 2','C) 1'], answer:'A'}]}; store.quizzes.push(quiz); saveStore(store); currentUser={id:u.id,name:u.name,role:u.role}; refreshUI(); alert('Demo o\'qituvchi yaratildi'); }
+    function createDemoStudent(){ if(store.users.find(u=>u.email==='student@demo')){ const u=store.users.find(u=>u.email==='student@demo'); currentUser={id:u.id,name:u.name,role:u.role}; refreshUI(); alert('Demo talaba'); return } const u={id:uid('u'), name:'Demo Student', email:'student@demo', pass:'demo', role:'student', courses:[]}; store.users.push(u); saveStore(store); currentUser={id:u.id,name:u.name,role:u.role}; refreshUI(); alert('Demo talaba yaratildi'); }
+
+    function viewStudentsAndResults(){ if(!currentUser || currentUser.role!=='teacher'){ alert('Faqat o\'qituvchi'); return } const students = store.users.filter(u=>u.role==='student'); let html='<h3>Talabalar</h3>'; if(students.length===0) html+='<div class="muted">Talaba yo\'q</div>'; students.forEach(s=>{ const res = store.results.filter(r=>r.userId===s.id); const best = res.length? Math.max(...res.map(x=>Math.round((x.score/x.total)*100))) : 0; html+=`<div class='list-item'><strong>${s.name}</strong><div class='muted'>Email: ${s.email} | Eng yaxshi: ${best}%</div></div>`; }); showModal(html); }
+
+    function searchStudents(q){ const matches = store.users.filter(u=>u.role==='student' && u.name.toLowerCase().includes(q.toLowerCase())); id('search-results').innerHTML = matches.map(m=>`<div class='list-item'><strong>${m.name}</strong><div class='muted'>${m.email}</div></div>`).join('') || '<div class="muted">Topilmadi</div>'; }
+
+    async function exportResultsPDF(){ const { jsPDF } = window.jspdf; const doc = new jsPDF(); doc.setFontSize(14); doc.text("Ta'lim - Natijalar",14,18); let y=28; store.results.forEach(r=>{ const user = store.users.find(u=>u.id===r.userId)||{name:'Anon'}; doc.setFontSize(11); doc.text(`${user.name} — ${r.score}/${r.total} — ${new Date(r.time).toLocaleString()}`,14,y); y+=8; if(y>270){ doc.addPage(); y=20 } }); doc.save('results.pdf'); }
+
+    function resetAll(){ if(!confirm('Hammasini o\'chirilsinmi?')) return; localStorage.removeItem(STORAGE_KEY); store = loadStore(); currentUser=null; refreshUI(); alert('Tozalandi'); }
+
+    // events
+    id('btn-open-login').onclick = openLogin; id('btn-open-login-2').onclick = openLogin; id('btn-open-register').onclick = openRegister; id('btn-open-register-2').onclick = openRegister; id('btn-reset').onclick = resetAll; id('btn-demo-teacher').onclick = createDemoTeacher; id('btn-demo-student').onclick = createDemoStudent; id('btn-add-course').onclick = ()=>{ if(!currentUser || currentUser.role!=='teacher'){ alert('Faqat o\'qituvchi'); return } const name = id('new-course-name').value.trim(); const desc = id('new-course-desc').value.trim(); if(!name) return alert('Kurs nomi'); const c={id:uid('c'), name, desc}; store.courses.push(c); saveStore(store); id('new-course-name').value=''; id('new-course-desc').value=''; renderCourses(); renderSelectCourse(); alert('Kurs qo\'shildi'); };
+    id('btn-create-quiz').onclick = createQuiz; id('btn-add-q').onclick = addQuestionToBuilding; id('btn-finish-quiz').onclick = finishQuiz; id('btn-view-students').onclick = viewStudentsAndResults; id('btn-logout').onclick = logout; id('btn-export').onclick = exportResultsPDF; id('modal-close').onclick = closeModal; id('btn-refresh-courses').onclick = renderCourses; id('search-student').addEventListener('input', e=> searchStudents(e.target.value));
+
+    window.viewCourse = viewCourse; window.enrollCourse = enrollCourse; window.startQuiz = startQuiz;
+    refreshUI();
+  </script>
+</body>
+</html>
